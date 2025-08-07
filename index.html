@@ -158,6 +158,18 @@
       });
     }
 
+    function getMimeType() {
+      if (MediaRecorder.isTypeSupported("audio/mp4")) {
+        return "audio/mp4";
+      } else if (MediaRecorder.isTypeSupported("audio/mpeg")) {
+        return "audio/mpeg";
+      } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+        return "audio/webm";
+      } else {
+        return "audio/ogg";
+      }
+    }
+
     let mediaRecorder;
     let audioChunks = [];
     let recordData = null;
@@ -182,7 +194,7 @@
           });
 
           mediaRecorder.addEventListener("stop", () => {
-            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            const audioBlob = new Blob(audioChunks, { type: getMimeType() });
 
             // setAudioBlob(audioBlob);
 
