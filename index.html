@@ -184,7 +184,7 @@
           mediaRecorder.addEventListener("stop", () => {
             const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
 
-            setAudioBlob(audioBlob);
+            // setAudioBlob(audioBlob);
 
             // Converter para Base64 se quiser enviar como string
             const reader = new FileReader();
@@ -194,6 +194,7 @@
               console.log(base64data);
               recordData = base64data;
               setAudioData(base64data);
+              setAudioBase64(base64data);
               // window.ReactNativeWebView?.postMessage(base64data); // RN
             };
 
@@ -212,6 +213,14 @@
       const audioElement = document.getElementById("audioPlayer");
       if (audioElement) {
         audioElement.src = audioUrl;
+        audioElement.classList.remove("hide");
+      }
+    }
+
+    function setAudioBase64(base64data) {
+      const audioElement = document.getElementById("audioPlayer");
+      if (audioElement) {
+        audioElement.src = base64data;
         audioElement.classList.remove("hide");
       }
     }
