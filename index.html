@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>LP Audio Recorder</title>
+  </head>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      align-items: center;
+      display: flex;
+      justify-content: center;
+    }
+    h1 {
+      color: #4a90e2;
+    }
+    p {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .recorder {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+    }
+    .recorder button {
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .recorder button:hover {
+      background-color: #357ab8;
+    }
+
+    .recorder button:disabled {
+      background-color: red;
+      cursor: not-allowed;
+    }
+
+    .recorder button.hide {
+      display: none;
+    }
+
+    .recorder span {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .recorder audio {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .recorder #stopButton {
+      background-color: #e74c3c;
+      color: white;
+    }
+
+    .recorder audio::-webkit-media-controls-panel {
+      background-color: #f4f4f4;
+      color: #333;
+    }
+    .hide {
+      display: none;
+    }
+  </style>
+  <body>
+    <div class="recorder">
+      <h1>LP Audio Recorder</h1>
+      <p>Click the button below to start recording your audio.</p>
+      <!-- <span id="feedback">Recording...</span> -->
+      <button id="recordButton">Start Recording</button>
+      <button
+        id="stopButton"
+        class="hide"
+      >
+        Stop Recording
+      </button>
+      <audio
+        id="audioPlayer"
+        class="hide"
+        controls
+      >
+        Playing...
+      </audio>
+    </div>
+  </body>
+
+  <script>
+    // This script will be used to handle audio recording functionality
+    console.log("LP Audio Recorder is ready.");
+
+    init();
+
+    function init() {
+      const recordButton = document.getElementById("recordButton");
+      if (recordButton) {
+        recordButton.addEventListener("click", startRecording);
+      }
+    }
+
+    function changeButtonState(isRecording) {
+      const recordButton = document.getElementById("recordButton");
+      if (recordButton) {
+        recordButton.disabled = isRecording;
+        recordButton.textContent = isRecording ? "Recording..." : "Start Recording";
+      }
+    }
+
+    function startRecording() {
+      _startRecording(() => {
+        const stopButton = document.getElementById("stopButton");
+        if (stopButton) {
+          stopButton.classList.remove("hide");
+          stopButton.addEventListener("click", stopRecording);
+        }
+
+        const recordButton = document.getElementById("recordButton");
+        if (recordButton) {
+          recordButton.classList.add("hide");
+        }
+
+        const audioElement = document.getElementById("audioPlayer");
+        if (audioElement) {
+          audioElement.classList.add("hide");
+        }
+      });
+    }
+
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordData = null;
+    let _strem = null;
+
+    function _startRecording(startRecordingCallbackFn = () => {}) {
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          _strem = stream;
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+
+          mediaRecorder.addEventListener("start", () => {
+            console.log("MediaRecorder started");
+            console.log("Gravando...");
+            startRecordingCallbackFn();
+          });
+
+          mediaRecorder.addEventListener("dataavailable", (event) => {
+            audioChunks.push(event.data);
+          });
+
+          mediaRecorder.addEventListener("stop", () => {
+            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+
+            setAudioBlob(audioBlob);
+
+            // Converter para Base64 se quiser enviar como string
+            const reader = new FileReader();
+            reader.readAsDataURL(audioBlob);
+            reader.onloadend = function () {
+              const base64data = reader.result;
+              console.log(base64data);
+              recordData = base64data;
+              // window.ReactNativeWebView?.postMessage(base64data); // RN
+            };
+
+            _strem.getTracks().forEach((track) => track.stop());
+          });
+
+          mediaRecorder.start();
+        })
+        .catch((err) => {
+          console.error("Error accessing microphone:", err);
+        });
+    }
+
+    function setAudioBlob(blob) {
+      const audioUrl = URL.createObjectURL(blob);
+      const audioElement = document.getElementById("audioPlayer");
+      if (audioElement) {
+        audioElement.src = audioUrl;
+        audioElement.classList.remove("hide");
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        const stopButton = document.getElementById("stopButton");
+        if (stopButton) {
+          stopButton.classList.add("hide");
+        }
+        const recordButton = document.getElementById("recordButton");
+        if (recordButton) {
+          recordButton.classList.remove("hide");
+          recordButton.disabled = false;
+          recordButton.textContent = "Start Recording";
+        }
+      }
+    }
+  </script>
+</html>
