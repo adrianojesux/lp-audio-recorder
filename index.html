@@ -1,11 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LP Audio Recorder</title>
   </head>
   <style>
@@ -84,6 +81,16 @@
     .hide {
       display: none;
     }
+
+    .recorder textarea {
+      width: 100%;
+      max-width: 400px;
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
   </style>
   <body>
     <div class="recorder">
@@ -91,19 +98,16 @@
       <p>Click the button below to start recording your audio.</p>
       <!-- <span id="feedback">Recording...</span> -->
       <button id="recordButton">Start Recording</button>
-      <button
-        id="stopButton"
+      <button id="stopButton" class="hide">Stop Recording</button>
+      <audio id="audioPlayer" class="hide" controls>Playing...</audio>
+      <textarea
+        name="transcription"
+        id="transcription"
         class="hide"
-      >
-        Stop Recording
-      </button>
-      <audio
-        id="audioPlayer"
-        class="hide"
-        controls
-      >
-        Playing...
-      </audio>
+        rows="4"
+        cols="50"
+        placeholder="Transcription will appear here..."
+      ></textarea>
     </div>
   </body>
 
@@ -115,8 +119,12 @@
 
     function init() {
       const recordButton = document.getElementById("recordButton");
+      const textArea = document.getElementById("transcription");
       if (recordButton) {
         recordButton.addEventListener("click", startRecording);
+      }
+      if (textArea) {
+        textArea.classList.add("hide");
       }
     }
 
@@ -124,7 +132,9 @@
       const recordButton = document.getElementById("recordButton");
       if (recordButton) {
         recordButton.disabled = isRecording;
-        recordButton.textContent = isRecording ? "Recording..." : "Start Recording";
+        recordButton.textContent = isRecording
+          ? "Recording..."
+          : "Start Recording";
       }
     }
 
@@ -183,6 +193,7 @@
               const base64data = reader.result;
               console.log(base64data);
               recordData = base64data;
+              setAudioData(base64data);
               // window.ReactNativeWebView?.postMessage(base64data); // RN
             };
 
@@ -202,6 +213,14 @@
       if (audioElement) {
         audioElement.src = audioUrl;
         audioElement.classList.remove("hide");
+      }
+    }
+
+    function setAudioData(data) {
+      const textArea = document.getElementById("transcription");
+      if (textArea) {
+        textArea.value = data;
+        textArea.classList.remove("hide");
       }
     }
 
